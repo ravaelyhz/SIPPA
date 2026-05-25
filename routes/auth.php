@@ -62,7 +62,7 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 
-    Route::resource('dashboard/berita', PostController::class)->parameters(['posts' => 'slug']);
+    Route::resource('dashboard/berita', PostController::class)->names('berita')->parameters(['berita' => 'post:slug']);
     Route::resource('dashboard/pengumuman', AnnouncementController::class)->parameters(['announcements' => 'slug']);
     Route::resource('dashboard/laporan', ReportController::class)->parameters(['reports' => 'ticket_number']);
 });

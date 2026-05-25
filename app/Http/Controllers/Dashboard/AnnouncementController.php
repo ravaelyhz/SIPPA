@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AnnouncementController extends Controller
 {
@@ -57,7 +58,7 @@ class AnnouncementController extends Controller
             'status' => 'required|string',
         ]);
 
-        $validated['image'] = $request->file('image')->store('announcement-images');
+        $validated['image'] = $request->file('image')->store('announcement-images', 'public');
         $validated['user_id'] = Auth::id();
 
 
@@ -110,7 +111,10 @@ class AnnouncementController extends Controller
         ]);
 
         if ($request->file('image')) {
-            $validated['image'] = $request->file('image')->store('announcement-images');
+            if ($announcement->image) {
+                Storage::disk('public')->delete($announcement->image);
+            }
+            $validated['image'] = $request->file('image')->store('announcement-images', 'public');
         }
 
         $announcement->update($validated);
@@ -124,7 +128,10 @@ class AnnouncementController extends Controller
      */
     public function destroy(string $slug)
     {
-        $announcement = Announcement::where('slug', $slug);
+        $announcement = Announcement::where('slug', $slug)->firstOrFail();
+        if ($announcement->image) {
+            Storage::disk('public')->delete($announcement->image);
+        }
         $announcement->delete();
 
         return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil dihapus.');

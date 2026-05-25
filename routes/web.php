@@ -42,12 +42,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // CRUD Berita Dashboard Admin (Menggunakan Explicit Route Model Binding 'post')
-    Route::resource('dashboard/berita', PostController::class)
-        ->names('berita')
-        ->parameters([
-            'berita' => 'post:slug'
-        ]);
+
 });
 
 /*

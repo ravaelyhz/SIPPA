@@ -9,27 +9,28 @@ use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
 {
-    // 1. Menampilkan Semua Berita di Dashboard Admin
+    // 1. Menampilkan Semua Berita di Halaman Publik
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $status = $request->input('status');
 
-        /** @var \Illuminate\Pagination\LengthAwarePaginator $posts */
         $posts = Post::with('user')
+            ->where('status', 'Terbit')
             ->when($search, function ($query, $search) {
                 return $query->where('title', 'like', "%{$search}%")
                              ->orWhere('body', 'like', "%{$search}%");
             })
-            ->when($status, function ($query, $status) {
-                return $query->where('status', $status);
-            })
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(6);
 
         $posts->withQueryString(); 
 
-        return view('dashboard.post.index', compact('posts', 'search', 'status'));
+        $announcements = \App\Models\Announcement::where('status', 'Terbit')
+            ->orderBy('created_at', 'desc')
+            ->take(3)
+            ->get();
+
+        return view('posts', compact('posts', 'announcements', 'search'));
     }
 
     // 2. Menampilkan Form Tambah Berita
@@ -65,7 +66,7 @@ class PostController extends Controller
         // Trait Sluggable di model Post akan otomatis membuat slug secara sinkron
         Post::create($validated);
 
-        return redirect()->route('berita.index')->with('with', 'success', 'Berita berhasil ditambahkan!');
+        return redirect()->route('berita.index')->with('success', 'Berita berhasil ditambahkan!');
     }
 
     // 4. Menampilkan Detail Berita di Dashboard Admin (Route Model Binding)

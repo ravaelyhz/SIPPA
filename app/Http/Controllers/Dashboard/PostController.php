@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -57,9 +58,8 @@ class PostController extends Controller
             'status' => 'required|string',
         ]);
 
-        $validated['image'] = $request->file('image')->store('post-images');
+        $validated['image'] = $request->file('image')->store('post-images', 'public');
         $validated['user_id'] = Auth::id();
-
 
         Post::create($validated);
 
@@ -110,7 +110,10 @@ class PostController extends Controller
         ]);
 
         if ($request->file('image')) {
-            $validated['image'] = $request->file('image')->store('post-images');
+            if ($post->image) {
+                Storage::disk('public')->delete($post->image);
+            }
+            $validated['image'] = $request->file('image')->store('post-images', 'public');
         }
 
         $post->update($validated);
@@ -124,7 +127,10 @@ class PostController extends Controller
      */
     public function destroy(string $slug)
     {
-        $post = Post::where('slug', $slug);
+        $post = Post::where('slug', $slug)->firstOrFail();
+        if ($post->image) {
+            Storage::disk('public')->delete($post->image);
+        }
         $post->delete();
 
         return redirect()->route('berita.index')->with('success', 'Berita berhasil dihapus.');

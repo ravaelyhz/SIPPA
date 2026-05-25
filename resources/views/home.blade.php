@@ -30,7 +30,7 @@
             <div class="md:col-span-2">
                 <div class="bg-white rounded-lg shadow-lg border-2 overflow-hidden">
                     @if(isset($post) && $post)
-                        <img src="{{ asset($post->image) }}" alt="Gambar Berita"
+                        <img src="{{ asset('storage/' . $post->image) }}" alt="Gambar Berita"
                             class="w-full h-64 md:h-80 object-cover">
                         <div class="p-6">
                             <h2 class="text-2xl font-bold mb-2">{{ $post->title }}</h2>
@@ -55,7 +55,7 @@
                     @if ($posts->count())
                         @foreach ($posts as $item)
                             <div class="flex items-center">
-                                <img src="{{ asset($item->image) }}" alt="Thumbnail Berita"
+                                <img src="{{ asset('storage/' . $item->image) }}" alt="Thumbnail Berita"
                                     class="w-16 h-16 object-cover rounded-lg mr-4 aspect-square">
                                 <div>
                                     <h4 class="text-md font-semibold">{{ substr($item->title, 0, 15) }}</h4>
